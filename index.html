@@ -3,130 +3,92 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DeadlineKu — Academic Productivity Platform</title>
+<title>DeadlineKu — Academic Planner</title>
 <style>
-:root{--bg:#f5f7fc;--card:#fff;--text:#17233d;--muted:#758198;--primary:#5267e8;--primary-hover:#3f53d1;--line:#e9edf5;--green:#16a779;--red:#e45b68;--soft:#eef0ff}
-body.dark{--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;--primary:#6366f1;--primary-hover:#818cf8;--line:#334155;--soft:#28344e}
+:root{--bg:#f5f7fc;--card:#fff;--text:#17233d;--muted:#758198;--primary:#5267e8;--line:#e9edf5;--green:#16a779;--red:#e45b68;--soft:#eef0ff}
+body.dark{--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;--primary:#6366f1;--line:#334155;--soft:#28344e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--text)}
 button,input,select{font:inherit}
 button{cursor:pointer;border:0}
-
-.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top right,#e0e7ff 0%,var(--bg) 60%)}
-.auth-box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:38px 32px;width:100%;max-width:430px;box-shadow:0 15px 40px rgba(23,35,61,0.07)}
-.brand-center{text-align:center;margin-bottom:24px}
-.brand-center .logo-big{font-size:28px;font-weight:800;color:var(--primary)}
-.brand-center .logo-big span{color:var(--text)}
-.brand-center p{color:var(--muted);font-size:13px;margin:6px 0 0}
-.auth-tabs{display:flex;gap:6px;background:var(--bg);padding:5px;border-radius:12px;margin-bottom:20px}
-.auth-tab{flex:1;padding:10px;border-radius:9px;background:transparent;color:var(--muted);font-weight:700;font-size:14px}
-.auth-tab.active{background:var(--card);color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,0.06)}
-.auth-msg{padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px;display:none}
-.auth-msg.error{display:block;background:#fff0f1;color:var(--red)}
-.auth-msg.success{display:block;background:#e7f8f1;color:var(--green)}
-
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:34px 28px;width:100%;max-width:420px;box-shadow:0 12px 35px #17233d12}
+.auth-tabs{display:flex;gap:6px;background:var(--bg);padding:5px;border-radius:11px;margin:20px 0}
+.auth-tab{flex:1;padding:10px;border-radius:8px;background:transparent;color:var(--muted);font-weight:700}
+.auth-tab.active{background:var(--card);color:var(--primary)}
+.msg{padding:10px;border-radius:9px;font-size:13px;margin-bottom:14px;display:none}
+.msg.err{display:block;background:#fff0f1;color:var(--red)}
+.msg.ok{display:block;background:#e7f8f1;color:var(--green)}
 .app{display:none;min-height:100vh}
-.sidebar{width:245px;background:var(--card);padding:26px 18px;border-right:1px solid var(--line);position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;justify-content:space-between}
-.logo{font-size:24px;font-weight:800;color:var(--primary);padding:6px 12px 26px}
+.sidebar{width:240px;background:var(--card);padding:24px 16px;border-right:1px solid var(--line);position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;justify-content:space-between}
+.logo{font-size:24px;font-weight:800;color:var(--primary);padding:6px 10px 24px}
 .logo span{color:var(--text)}
-.nav-title{font-size:11px;color:var(--muted);font-weight:700;padding:12px 12px 6px}
-.nav{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:11px;color:var(--muted);margin:3px 0;background:transparent;width:100%;text-align:left;font-size:14px}
+.nav{display:flex;gap:12px;padding:12px;border-radius:10px;color:var(--muted);margin:3px 0;background:transparent;width:100%;text-align:left;font-size:14px}
 .nav.active,.nav:hover{background:var(--soft);color:var(--primary);font-weight:700}
-
-.main{margin-left:245px;width:calc(100% - 245px);padding:28px 4%;max-width:1600px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:12px}
-.top small,.muted{color:var(--muted)}
-h1{font-size:25px;margin:0 0 4px}
-h2{font-size:18px;margin:0 0 16px}
-.user-chip{display:flex;align-items:center;gap:12px}
-.avatar{background:var(--soft);color:var(--primary);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.metric{font-size:28px;font-weight:800;margin:10px 0 4px}
-.metric-label{font-size:13px;color:var(--muted)}
-.content{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
-.btn{padding:11px 16px;border-radius:10px;background:var(--primary);color:white;font-weight:700;font-size:14px}
-.btn:hover{background:var(--primary-hover)}
+.main{margin-left:240px;width:calc(100% - 240px);padding:26px 4%;max-width:1500px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.muted{color:var(--muted)}
+h1{font-size:24px;margin:4px 0 0}
+h2{font-size:18px;margin:0 0 14px}
+.avatar{background:var(--soft);color:var(--primary);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.metric{font-size:26px;font-weight:800;margin:8px 0 4px}
+.content{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+.btn{padding:11px 16px;border-radius:10px;background:var(--primary);color:#fff;font-weight:700;font-size:14px}
 .btn.light{background:var(--soft);color:var(--primary)}
 .btn.danger{background:#fff0f1;color:var(--red)}
-.btn.small{padding:7px 10px;font-size:12px}
+.btn.small{padding:6px 10px;font-size:12px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-input,select{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);outline:none;font-size:14px}
-input:focus,select:focus{border-color:var(--primary)}
-.field{margin:12px 0}
-.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
-.task{padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);outline:none}
+.field{margin:11px 0}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}
+.task{padding:13px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
 .task:last-child{border:0}
-.task-title{font-weight:700;margin-bottom:5px}
-.tag{font-size:11px;padding:4px 9px;border-radius:20px;background:var(--soft);color:var(--primary);display:inline-block;margin-right:5px;font-weight:600}
+.tag{font-size:11px;padding:4px 8px;border-radius:20px;background:var(--soft);color:var(--primary);margin-right:4px}
 .tag.red{background:#fff0f1;color:var(--red)}
 .tag.green{background:#e7f8f1;color:var(--green)}
-.progress{height:8px;background:var(--line);border-radius:10px;overflow:hidden;margin-top:12px}
-.progress span{display:block;height:100%;background:var(--primary);border-radius:10px}
+.progress{height:8px;background:var(--line);border-radius:10px;overflow:hidden;margin-top:10px}
+.progress span{display:block;height:100%;background:var(--primary)}
 .section{display:none}
 .section.active{display:block}
-.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px}
-.search{max-width:250px}
-.empty{text-align:center;padding:30px;color:var(--muted);font-size:14px}
+.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px}
 .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.day{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:80px;padding:8px;font-size:12px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:9px;min-height:75px;padding:7px;font-size:12px}
 .day.today{border:2px solid var(--primary)}
-.day.has-task{background:var(--soft)}
-.day-head{text-align:center;color:var(--muted);font-size:11px;font-weight:700;padding:6px}
-.cal-dot{background:var(--primary);color:#fff;font-size:10px;padding:2px 5px;border-radius:5px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.timer{text-align:center;padding:30px 10px}
-.clock{font-size:60px;font-weight:800;margin:20px}
-.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:10;align-items:center;justify-content:center;padding:15px}
+.cal-dot{background:var(--primary);color:#fff;font-size:10px;padding:2px 4px;border-radius:4px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal{display:none;position:fixed;inset:0;background:#0f172a88;z-index:10;align-items:center;justify-content:center;padding:15px}
 .modal.show{display:flex}
-.modal-box{background:var(--card);border-radius:18px;padding:24px;width:100%;max-width:450px}
-@media(max-width:900px){.sidebar{width:72px;padding:20px 8px}.logo{font-size:0;padding:10px;text-align:center}.logo:first-letter{font-size:24px}.nav-title{display:none}.nav{font-size:0;justify-content:center}.nav span{font-size:19px}.main{margin-left:72px;width:calc(100% - 72px);padding:20px 14px}.grid{grid-template-columns:repeat(2,1fr)}.content{grid-template-columns:1fr}}
+.modal-box{background:var(--card);border-radius:16px;padding:22px;width:100%;max-width:430px}
+@media(max-width:900px){.sidebar{width:68px;padding:18px 8px}.logo{font-size:0}.logo:first-letter{font-size:22px}.nav{font-size:0;justify-content:center}.nav span{font-size:18px}.main{margin-left:68px;width:calc(100% - 68px);padding:18px 12px}.grid{grid-template-columns:repeat(2,1fr)}.content{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
 <div class="auth-wrap" id="authView">
   <div class="auth-box">
-    <div class="brand-center">
-      <div class="logo-big">D<span>eadline</span>Ku.</div>
-      <p>Your Academic Life, Organized.</p>
+    <div style="text-align:center">
+      <div class="logo" style="padding:0;font-size:28px">D<span>eadline</span>Ku.</div>
+      <div class="muted" style="font-size:13px;margin-top:4px">Your Academic Life, Organized.</div>
     </div>
-
     <div class="auth-tabs">
       <button type="button" class="auth-tab active" id="tabLogin">Masuk (Login)</button>
-      <button type="button" class="auth-tab" id="tabRegister">Daftar Akun</button>
+      <button type="button" class="auth-tab" id="tabReg">Daftar Akun</button>
     </div>
-
-    <div id="authMsg" class="auth-msg"></div>
+    <div id="msg" class="msg"></div>
 
     <form id="loginForm">
-      <div class="field">
-        <label>Email Mahasiswa</label>
-        <input type="email" id="loginEmail" required placeholder="nama@email.com">
-      </div>
-      <div class="field">
-        <label>Password</label>
-        <input type="password" id="loginPassword" required placeholder="••••••••">
-      </div>
-      <div style="text-align:right;margin-bottom:14px">
-        <button type="button" id="btnForgot" style="background:none;color:var(--primary);font-size:12px;font-weight:600">Lupa password?</button>
-      </div>
-      <button type="submit" class="btn" style="width:100%" id="btnLoginSubmit">Masuk ke Dashboard</button>
+      <div class="field"><label>Email Mahasiswa</label><input type="email" id="lEmail" required placeholder="nama@email.com"></div>
+      <div class="field"><label>Password</label><input type="password" id="lPass" required placeholder="••••••••"></div>
+      <div style="text-align:right;margin-bottom:12px"><button type="button" id="btnForgot" style="background:none;color:var(--primary);font-size:12px">Lupa password?</button></div>
+      <button type="submit" class="btn" style="width:100%" id="btnLogin">Masuk ke Dashboard</button>
     </form>
 
-    <form id="registerForm" style="display:none">
-      <div class="field">
-        <label>Nama Lengkap</label>
-        <input type="text" id="regName" required placeholder="Contoh: Dewi Kartika">
-      </div>
-      <div class="field">
-        <label>Email</label>
-        <input type="email" id="regEmail" required placeholder="nama@email.com">
-      </div>
-      <div class="field">
-        <label>Password (minimal 6 karakter)</label>
-        <input type="password" id="regPassword" minlength="6" required placeholder="••••••••">
-      </div>
-      <button type="submit" class="btn" style="width:100%;margin-top:8px" id="btnRegSubmit">Buat Akun Sekarang</button>
+    <form id="regForm" style="display:none">
+      <div class="field"><label>Nama Lengkap</label><input type="text" id="rName" required placeholder="Nama mahasiswa"></div>
+      <div class="field"><label>Email</label><input type="email" id="rEmail" required placeholder="nama@email.com"></div>
+      <div class="field"><label>Password (min. 6 karakter)</label><input type="password" id="rPass" minlength="6" required placeholder="••••••••"></div>
+      <button type="submit" class="btn" style="width:100%;margin-top:6px" id="btnReg">Buat Akun Sekarang</button>
     </form>
   </div>
 </div>
@@ -135,33 +97,186 @@ input:focus,select:focus{border-color:var(--primary)}
   <aside class="sidebar">
     <div>
       <div class="logo">D<span>eadline</span>Ku.</div>
-      <div class="nav-title">MENU UTAMA</div>
-      <button type="button" class="nav active" data-page="dashboard"><span>▦</span> Dashboard</button>
-      <button type="button" class="nav" data-page="tasks"><span>☑</span> Tugas Saya</button>
-      <button type="button" class="nav" data-page="calendar"><span>📅</span> Kalender</button>
-      <button type="button" class="nav" data-page="stats"><span>📊</span> Statistik</button>
-      <div class="nav-title">PRODUKTIVITAS</div>
-      <button type="button" class="nav" data-page="focus"><span>⏱️</span> Mode Fokus</button>
+      <button type="button" class="nav active" data-p="dashboard"><span>▦</span> Dashboard</button>
+      <button type="button" class="nav" data-p="tasks"><span>☑</span> Tugas Saya</button>
+      <button type="button" class="nav" data-p="calendar"><span>📅</span> Kalender</button>
+      <button type="button" class="nav" data-p="stats"><span>📊</span> Statistik</button>
+      <button type="button" class="nav" data-p="focus"><span>⏱️</span> Mode Fokus</button>
     </div>
     <div>
-      <button type="button" class="nav" id="btnDark"><span>🌓</span> Tema Gelap/Terang</button>
-      <button type="button" class="nav" id="btnLogout" style="color:var(--red)"><span>🚪</span> Keluar</button>
+      <button type="button" class="nav" id="btnDark"><span>🌓</span> Tema Gelap</button>
+      <button type="button" class="nav" id="btnOut" style="color:var(--red)"><span>🚪</span> Keluar</button>
     </div>
   </aside>
 
   <main class="main">
     <header class="top">
-      <div><small id="todayText"></small><h1 id="greeting">Halo, Mahasiswa!</h1></div>
-      <div class="user-chip">
-        <div style="text-align:right">
-          <div style="font-weight:700;font-size:14px" id="userNameDisplay">Pengguna</div>
-          <small id="userEmailDisplay"></small>
-        </div>
-        <div class="avatar" id="avatarInitial">DK</div>
+      <div><small class="muted" id="todayTxt"></small><h1 id="greet">Halo!</h1></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="text-align:right"><strong style="font-size:14px" id="uName">User</strong><br><small class="muted" id="uMail"></small></div>
+        <div class="avatar" id="uInit">DK</div>
       </div>
     </header>
 
     <section id="dashboard" class="section active">
-      <div class="page-head"><div><h2>Ringkasan Aktivitas</h2><div class="muted">Pantau semua tanggung jawab akademikmu.</div></div><button type="button" class="btn" id="btnAdd1">+ Tambah Tugas</button></div>
+      <div class="page-head"><h2>Ringkasan Aktivitas</h2><button type="button" class="btn" id="add1">+ Tambah Tugas</button></div>
       <div class="grid">
-        <div class="card"><div class="muted">📚 Total Tugas</div><div class="metric" id="total">0</div><div class="metric-label">Seluruh tugas</div></div>
+        <div class="card"><small class="muted">Total Tugas</small><div class="metric" id="tAll">0</div></div>
+        <div class="card"><small class="muted">Belum Selesai</small><div class="metric" id="tPen">0</div></div>
+        <div class="card"><small class="muted">Selesai</small><div class="metric" id="tDon">0</div></div>
+        <div class="card"><small class="muted">Terlambat</small><div class="metric" id="tOvr">0</div></div>
+      </div>
+      <div class="content">
+        <div class="card"><h2>Tugas Terdekat</h2><div id="upcoming"></div></div>
+        <div class="card"><h2>Produktivitas</h2><div class="metric" id="rate">0%</div><div class="progress"><span id="pBar" style="width:0%"></span></div><p class="muted" id="pTxt" style="font-size:13px"></p></div>
+      </div>
+    </section>
+
+    <section id="tasks" class="section">
+      <div class="page-head"><h2>Daftar Tugas</h2><button type="button" class="btn" id="add2">+ Tambah Tugas</button></div>
+      <div class="card">
+        <div class="actions" style="margin-bottom:14px"><input id="q" placeholder="Cari tugas..." style="max-width:240px"><select id="flt" style="max-width:170px"><option value="all">Semua</option><option value="pending">Belum selesai</option><option value="done">Selesai</option></select></div>
+        <div id="tList"></div>
+      </div>
+    </section>
+
+    <section id="calendar" class="section">
+      <div class="page-head"><h2>Kalender Akademik</h2><button type="button" class="btn" id="add3">+ Tambah Tugas</button></div>
+      <div class="card">
+        <div class="actions" style="justify-content:space-between;align-items:center;margin-bottom:12px"><button type="button" class="btn light" id="mPrev">‹</button><h2 id="mLbl" style="margin:0"></h2><button type="button" class="btn light" id="mNext">›</button></div>
+        <div class="calendar" id="cal"></div>
+      </div>
+    </section>
+
+    <section id="stats" class="section"> 
+      <h2>Statistik Produktivitas</h2>
+      <div class="card"><div class="metric" id="sRate">0%</div><div class="progress"><span id="sBar" style="width:0%"></span></div><p class="muted" id="sTxt"></p></div>
+    </section>
+
+    <section id="focus" class="section">
+      <div class="card" style="text-align:center;padding:30px">
+        <h2>Mode Fokus (Pomodoro)</h2>
+        <div style="font-size:56px;font-weight:800;margin:18px" id="clk">25:00</div>
+        <div class="actions" style="justify-content:center"><button type="button" class="btn" id="tStart">Mulai</button><button type="button" class="btn light" id="tReset">Reset</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="page-head"><h2 id="mTitle" style="margin:0">Tambah Tugas</h2><button type="button" class="btn light small" id="mClose">✕</button></div>
+    <form id="tForm">
+      <input type="hidden" id="tid">
+      <div class="field"><label>Nama Tugas *</label><input id="title" required></div>
+      <div class="field"><label>Mata Kuliah</label><input id="course"></div>
+      <div class="field"><label>Tenggat *</label><input id="due" type="date" required></div>
+      <div class="field"><label>Prioritas</label><select id="prio"><option>Sedang</option><option>Tinggi</option><option>Rendah</option></select></div>
+      <button type="submit" class="btn" style="width:100%;margin-top:8px" id="btnSave">Simpan</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const URL='https://supabase.co';
+const KEY='sb_publishable_jnkyjACAGzKckj_GX3p0BQ_BCDvVeMU';
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+let user=null,token=null,tasks=[],mo=new Date().getMonth(),yr=new Date().getFullYear();
+
+$('todayTxt').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+if(localStorage.getItem('dk_dark')==='1')document.body.classList.add('dark');
+
+function msg(t,c){const e=$('msg');e.textContent=t;e.className='msg '+c;}
+$('tabLogin').onclick=()=>{msg('','');$('tabLogin').classList.add('active');$('tabReg').classList.remove('active');$('loginForm').style.display='block';$('regForm').style.display='none';};
+$('tabReg').onclick=()=>{msg('','');$('tabReg').classList.add('active');$('tabLogin').classList.remove('active');$('regForm').style.display='block';$('loginForm').style.display='none';};
+
+async function authReq(ep,body){
+  const r=await fetch(`${URL}/auth/v1/${ep}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error_description||d.msg||d.message||'Gagal');
+  return d;
+}
+async function dbReq(p,m='GET',b=null){
+  const o={method:m,headers:{apikey:KEY,Authorization:`Bearer ${token}`,'Content-Type':'application/json',Prefer:'return=representation'}};
+  if(b)o.body=JSON.stringify(b);
+  const r=await fetch(`${URL}/rest/v1/${p}`,o);
+  return r.status===204?[]:await r.json();
+}
+
+$('loginForm').onsubmit=async e=>{
+  e.preventDefault();$('btnLogin').textContent='Memproses...';
+  try{const d=await authReq('token?grant_type=password',{email:$('lEmail').value.trim(),password:$('lPass').value});localStorage.setItem('dk_s',JSON.stringify(d));startApp(d);}
+  catch(err){msg(err.message,'err');}
+  $('btnLogin').textContent='Masuk ke Dashboard';
+};
+$('regForm').onsubmit=async e=>{
+  e.preventDefault();$('btnReg').textContent='Mendaftarkan...';
+  try{
+    const d=await authReq('signup',{email:$('rEmail').value.trim(),password:$('rPass').value,data:{full_name:$('rName').value.trim()}});
+    if(d.access_token){localStorage.setItem('dk_s',JSON.stringify(d));startApp(d);}
+    else{msg('Berhasil daftar! Cek email verifikasi lalu Masuk.','ok');$('tabLogin').click();}
+  }catch(err){msg(err.message,'err');}
+  $('btnReg').textContent='Buat Akun Sekarang';
+};
+$('btnForgot').onclick=async()=>{
+  const em=$('lEmail').value.trim();if(!em)return msg('Isi email dulu di kolom atas.','err');
+  try{await authReq('recover',{email:em});msg('Link reset terkirim ke '+em,'ok');}catch(err){msg(err.message,'err');}
+};
+$('btnDark').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('dk_dark',document.body.classList.contains('dark')?'1':'0');};
+$('btnOut').onclick=()=>{localStorage.removeItem('dk_s');$('appView').style.display='none';$('authView').style.display='flex';};
+document.querySelectorAll('.nav[data-p]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.section,.nav').forEach(x=>x.classList.remove('active'));$(b.dataset.p).classList.add('active');b.classList.add('active');});
+
+async function startApp(s){
+  user=s.user;token=s.access_token;
+  const nm=user.user_metadata?.full_name||user.email.split('@')[0];
+  $('greet').textContent='Halo, '+nm+'!';$('uName').textContent=nm;$('uMail').textContent=user.email;$('uInit').textContent=nm.slice(0,2).toUpperCase();
+  $('authView').style.display='none';$('appView').style.display='flex';
+  await load();
+}
+const sv=localStorage.getItem('dk_s');if(sv)try{startApp(JSON.parse(sv));}catch(e){}
+
+async function load(){
+  const d=await dbReq('tasks?select=*&order=deadline.asc');
+  if(Array.isArray(d))tasks=d.map(r=>({id:r.id,title:r.title,course:r.course||'',due:r.deadline?r.deadline.slice(0,10):today(),prio:r.priority||'Sedang',done:!!r.is_completed}));
+  render();
+}
+function render(){
+  const dn=tasks.filter(t=>t.done).length,pn=tasks.length-dn,ov=tasks.filter(t=>!t.done&&t.due<today()).length,rt=tasks.length?Math.round(dn/tasks.length*100):0;
+  $('tAll').textContent=tasks.length;$('tPen').textContent=pn;$('tDon').textContent=dn;$('tOvr').textContent=ov;
+  $('rate').textContent=rt+'%';$('pBar').style.width=rt+'%';$('pTxt').textContent=dn+' dari '+tasks.length+' tugas selesai.';
+  $('sRate').textContent=rt+'%';$('sBar').style.width=rt+'%';$('sTxt').textContent='Penyelesaian: '+rt+'%';
+  const h=t=>`<div class="task"><div><strong>${t.title}</strong><div class="muted" style="font-size:12px">${t.course||'Umum'} • ${t.due}</div><div style="margin-top:6px"><span class="tag ${t.done?'green':t.due<today()?'red':''}">${t.done?'Selesai':t.due<today()?'Terlambat':'Proses'}</span><span class="tag">${t.prio}</span></div></div><div class="actions"><button class="btn light small" onclick="tog('${t.id}')">✓</button><button class="btn light small" onclick="edt('${t.id}')">✎</button><button class="btn danger small" onclick="del('${t.id}')">✕</button></div></div>`;
+  const q=$('q').value.toLowerCase(),f=$('flt').value;
+  const arr=tasks.filter(t=>(t.title+t.course).toLowerCase().includes(q)&&(f==='all'||(f==='done'?t.done:!t.done)));
+  $('tList').innerHTML=arr.length?arr.map(h).join(''):'<div class="muted" style="padding:20px;text-align:center">Belum ada tugas</div>';
+  const up=tasks.filter(t=>!t.done).slice(0,5);
+  $('upcoming').innerHTML=up.length?up.map(h).join(''):'<div class="muted" style="padding:20px;text-align:center">Semua tugas selesai!</div>';
+  renderCal();
+}
+function modal(t){$('modal').classList.add('show');$('tForm').reset();$('tid').value=t?.id||'';$('mTitle').textContent=t?'Edit Tugas':'Tambah Tugas';if(t){$('title').value=t.title;$('course').value=t.course;$('due').value=t.due;$('prio').value=t.prio;}else $('due').value=today();}
+$('add1').onclick=$('add2').onclick=$('add3').onclick=()=>modal();
+$('mClose').onclick=()=>$('modal').classList.remove('show');
+$('tForm').onsubmit=async e=>{
+  e.preventDefault();const id=$('tid').value,p={title:$('title').value,course:$('course').value,deadline:$('due').value+'T23:59:00Z',priority:$('prio').value};
+  if(id)await dbReq(`tasks?id=eq.${id}`,'PATCH',p);else await dbReq('tasks','POST',{...p,user_id:user.id,is_completed:false});
+  $('modal').classList.remove('show');await load();
+};
+window.tog=async id=>{const t=tasks.find(x=>x.id===id);if(t){await dbReq(`tasks?id=eq.${id}`,'PATCH',{is_completed:!t.done});await load();}};
+window.edt=id=>{const t=tasks.find(x=>x.id===id);if(t)modal(t);};
+window.del=async id=>{if(confirm('Hapus?')){await dbReq(`tasks?id=eq.${id}`,'DELETE');await load();}};
+$('mPrev').onclick=()=>{mo--;if(mo<0){mo=11;yr--;}renderCal();};
+$('mNext').onclick=()=>{mo++;if(mo>11){mo=0;yr++;}renderCal();};
+function renderCal(){
+  const nm=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];$('mLbl').textContent=nm[mo]+' '+yr;
+  let html='',f=new Date(yr,mo,1).getDay(),tot=new Date(yr,mo+1,0).getDate();
+  for(let i=0;i<f;i++)html+='<div></div>';
+  for(let d=1;d<=tot;d++){const iso=`${yr}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,dt=tasks.filter(t=>t.due===iso);html+=`<div class="day ${iso===today()?'today':''}"><b>${d}</b>${dt.map(t=>`<div class="cal-dot">${t.title}</div>`).join('')}</div>`;}
+  $('cal').innerHTML=html;
+}
+let sec=1500,ti=null;
+$('tStart').onclick=()=>{if(ti){clearInterval(ti);ti=null;$('tStart').textContent='Mulai';}else{$('tStart').textContent='Jeda';ti=setInterval(()=>{if(sec>0){sec--;$('clk').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;}else{clearInterval(ti);ti=null;alert('Selesai!');}},1000);}};
+$('tReset').onclick=()=>{clearInterval(ti);ti=null;sec=1500;$('clk').textContent='25:00';$('tStart').textContent='Mulai';};
+</script>
+</body>
+</html>
