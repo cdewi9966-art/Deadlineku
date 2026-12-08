@@ -178,7 +178,7 @@ input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:
 </div>
 
 <script>
-const URL='https//zeyolndfwhasjbayvuzl.supabase.co';
+const URL='https://zeyolndfwhasjbayvuzl.supabase.co';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpleW9sbmRmd2hhc2piYXl2dXpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3Mjk3NDksImV4cCI6MjExMjMwNTc0OX0.Cdn2MYj6etPLGizYOy14kgqA2pRtbIWDPF_j4bOTIqA';
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toISOString().slice(0,10);
@@ -191,42 +191,65 @@ function msg(t,c){const e=$('msg');e.textContent=t;e.className='msg '+c;}
 $('tabLogin').onclick=()=>{msg('','');$('tabLogin').classList.add('active');$('tabReg').classList.remove('active');$('loginForm').style.display='block';$('regForm').style.display='none';};
 $('tabReg').onclick=()=>{msg('','');$('tabReg').classList.add('active');$('tabLogin').classList.remove('active');$('regForm').style.display='block';$('loginForm').style.display='none';};
 
+async function readApiResponse(r){
+  const raw = await r.text();
+  let data = null;
+
+  if(raw){
+    try{
+      data = JSON.parse(raw);
+    }catch(_){
+      throw new Error(
+        `Server mengirim respons bukan JSON (HTTP ${r.status}). Periksa URL Supabase dan konfigurasi API.`
+      );
+    }
+  }
+
+  if(!r.ok){
+    const detail = data?.msg ||
+      data?.message ||
+      data?.error_description ||
+      data?.error ||
+      `Permintaan gagal (HTTP ${r.status}).`;
+
+    throw new Error(detail);
+  }
+
+  return data || {};
+}
+
 async function authReq(ep,body){
-  const r=await fetch(`${URL}/auth/v1/${ep}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const d=await r.json();
-  if(!r.ok)throw new Error(d.error_description||d.msg||d.message||'Gagal');
-  return d;
+  const r = await fetch(`${URL}/auth/v1/${ep}`,{
+    method:'POST',
+    headers:{
+      apikey:KEY,
+      'Content-Type':'application/json'
+    },
+    body:JSON.stringify(body)
+  });
+
+  return readApiResponse(r);
 }
+
 async function dbReq(p,m='GET',b=null){
-  const o={method:m,headers:{apikey:KEY,Authorization:`Bearer ${token}`,'Content-Type':'application/json',Prefer:'return=representation'}};
-  if(b)o.body=JSON.stringify(b);
-  const r=await fetch(`${URL}/rest/v1/${p}`,o);
-  return r.status===204?[]:await r.json();
+  const o = {
+    method:m,
+    headers:{
+      apikey:KEY,
+      Authorization:`Bearer ${token}`,
+      'Content-Type':'application/json',
+      Prefer:'return=representation'
+    }
+  };
+
+  if(b) o.body = JSON.stringify(b);
+
+  const r = await fetch(`${URL}/rest/v1/${p}`,o);
+
+  if(r.status===204) return [];
+
+  return readApiResponse(r);
 }
-
-$('loginForm').onsubmit=async e=>{
-  e.preventDefault();$('btnLogin').textContent='Memproses...';
-  try{const d=await authReq('token?grant_type=password',{email:$('lEmail').value.trim(),password:$('lPass').value});localStorage.setItem('dk_s',JSON.stringify(d));startApp(d);}
-  catch(err){msg(err.message,'err');}
-  $('btnLogin').textContent='Masuk ke Dashboard';
-};
-$('regForm').onsubmit=async e=>{
-  e.preventDefault();$('btnReg').textContent='Mendaftarkan...';
-  try{
-    const d=await authReq('signup',{email:$('rEmail').value.trim(),password:$('rPass').value,data:{full_name:$('rName').value.trim()}});
-    if(d.access_token){localStorage.setItem('dk_s',JSON.stringify(d));startApp(d);}
-    else{msg('Berhasil daftar! Cek email verifikasi lalu Masuk.','ok');$('tabLogin').click();}
-  }catch(err){msg(err.message,'err');}
-  $('btnReg').textContent='Buat Akun Sekarang';
-};
-$('btnForgot').onclick=async()=>{
-  const em=$('lEmail').value.trim();if(!em)return msg('Isi email dulu di kolom atas.','err');
-  try{await authReq('recover',{email:em});msg('Link reset terkirim ke '+em,'ok');}catch(err){msg(err.message,'err');}
-};
-$('btnDark').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('dk_dark',document.body.classList.contains('dark')?'1':'0');};
-$('btnOut').onclick=()=>{localStorage.removeItem('dk_s');$('appView').style.display='none';$('authView').style.display='flex';};
-document.querySelectorAll('.nav[data-p]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.section,.nav').forEach(x=>x.classList.remove('active'));$(b.dataset.p).classList.add('active');b.classList.add('active');});
-
 async function startApp(s){
   user=s.user;token=s.access_token;
   const nm=user.user_metadata?.full_name||user.email.split('@')[0];
