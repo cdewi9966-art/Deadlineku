@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DeadlineKu — Academic Productivity Platform</title>
-<script src="https://jsdelivr.net"></script>
 <style>
 :root{--bg:#f5f7fc;--card:#fff;--text:#17233d;--muted:#758198;--primary:#5267e8;--primary-hover:#3f53d1;--line:#e9edf5;--green:#16a779;--red:#e45b68;--soft:#eef0ff}
 body.dark{--bg:#0f172a;--card:#1e293b;--text:#f8fafc;--muted:#94a3b8;--primary:#6366f1;--primary-hover:#818cf8;--line:#334155;--soft:#28344e}
@@ -93,13 +92,13 @@ input:focus,select:focus{border-color:var(--primary)}
     </div>
 
     <div class="auth-tabs">
-      <button type="button" class="auth-tab active" id="tabLogin" onclick="setTab('login')">Masuk (Login)</button>
-      <button type="button" class="auth-tab" id="tabRegister" onclick="setTab('register')">Daftar Akun</button>
+      <button type="button" class="auth-tab active" id="tabLogin">Masuk (Login)</button>
+      <button type="button" class="auth-tab" id="tabRegister">Daftar Akun</button>
     </div>
 
     <div id="authMsg" class="auth-msg"></div>
 
-    <form id="loginForm" onsubmit="doLogin(event)">
+    <form id="loginForm">
       <div class="field">
         <label>Email Mahasiswa</label>
         <input type="email" id="loginEmail" required placeholder="nama@email.com">
@@ -109,12 +108,12 @@ input:focus,select:focus{border-color:var(--primary)}
         <input type="password" id="loginPassword" required placeholder="••••••••">
       </div>
       <div style="text-align:right;margin-bottom:14px">
-        <button type="button" onclick="doForgot()" style="background:none;color:var(--primary);font-size:12px;font-weight:600">Lupa password?</button>
+        <button type="button" id="btnForgot" style="background:none;color:var(--primary);font-size:12px;font-weight:600">Lupa password?</button>
       </div>
       <button type="submit" class="btn" style="width:100%" id="btnLoginSubmit">Masuk ke Dashboard</button>
     </form>
 
-    <form id="registerForm" style="display:none" onsubmit="doRegister(event)">
+    <form id="registerForm" style="display:none">
       <div class="field">
         <label>Nama Lengkap</label>
         <input type="text" id="regName" required placeholder="Contoh: Dewi Kartika">
@@ -137,16 +136,16 @@ input:focus,select:focus{border-color:var(--primary)}
     <div>
       <div class="logo">D<span>eadline</span>Ku.</div>
       <div class="nav-title">MENU UTAMA</div>
-      <button type="button" class="nav active" data-page="dashboard" onclick="goPage('dashboard',this)"><span>▦</span> Dashboard</button>
-      <button type="button" class="nav" data-page="tasks" onclick="goPage('tasks',this)"><span>☑</span> Tugas Saya</button>
-      <button type="button" class="nav" data-page="calendar" onclick="goPage('calendar',this)"><span>📅</span> Kalender</button>
-      <button type="button" class="nav" data-page="stats" onclick="goPage('stats',this)"><span>📊</span> Statistik</button>
+      <button type="button" class="nav active" data-page="dashboard"><span>▦</span> Dashboard</button>
+      <button type="button" class="nav" data-page="tasks"><span>☑</span> Tugas Saya</button>
+      <button type="button" class="nav" data-page="calendar"><span>📅</span> Kalender</button>
+      <button type="button" class="nav" data-page="stats"><span>📊</span> Statistik</button>
       <div class="nav-title">PRODUKTIVITAS</div>
-      <button type="button" class="nav" data-page="focus" onclick="goPage('focus',this)"><span>⏱️</span> Mode Fokus</button>
+      <button type="button" class="nav" data-page="focus"><span>⏱️</span> Mode Fokus</button>
     </div>
     <div>
-      <button type="button" class="nav" onclick="toggleDark()"><span>🌓</span> Tema Gelap/Terang</button>
-      <button type="button" class="nav" onclick="doLogout()" style="color:var(--red)"><span>🚪</span> Keluar</button>
+      <button type="button" class="nav" id="btnDark"><span>🌓</span> Tema Gelap/Terang</button>
+      <button type="button" class="nav" id="btnLogout" style="color:var(--red)"><span>🚪</span> Keluar</button>
     </div>
   </aside>
 
@@ -163,3 +162,6 @@ input:focus,select:focus{border-color:var(--primary)}
     </header>
 
     <section id="dashboard" class="section active">
+      <div class="page-head"><div><h2>Ringkasan Aktivitas</h2><div class="muted">Pantau semua tanggung jawab akademikmu.</div></div><button type="button" class="btn" id="btnAdd1">+ Tambah Tugas</button></div>
+      <div class="grid">
+        <div class="card"><div class="muted">📚 Total Tugas</div><div class="metric" id="total">0</div><div class="metric-label">Seluruh tugas</div></div>
