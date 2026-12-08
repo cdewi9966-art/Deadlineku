@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeadlineKu — Academic Planner</title>
+<style>
+:root{--bg:#f5f7fc;--card:#fff;--text:#17233d;--muted:#8490a5;--primary:#5267e8;--line:#e9edf5;--green:#16a779;--red:#e45b68}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#fff;padding:28px 18px;border-right:1px solid var(--line);position:fixed;inset:0 auto 0 0}
+.logo{font-size:24px;font-weight:800;color:var(--primary);padding:8px 12px 35px}
+.logo span{color:#17233d}
+.nav-title{font-size:11px;color:#a1aabd;font-weight:700;padding:12px}
+.nav{display:flex;gap:13px;padding:13px 14px;border-radius:11px;color:#758198;margin:4px 0;background:transparent;width:100%;text-align:left}
+.nav.active,.nav:hover{background:#eef0ff;color:var(--primary);font-weight:700}
+.main{margin-left:245px;width:calc(100% - 245px);padding:30px 4%;max-width:1600px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.top small,.muted{color:var(--muted)}
+h1{font-size:27px;margin:0 0 7px}
+h2{font-size:18px;margin:0 0 18px}
+h3{font-size:15px;margin:0 0 8px}
+.avatar{background:#e9ecff;color:var(--primary);border-radius:50%;padding:13px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 5px 20px #26375c08}
+.metric{font-size:28px;font-weight:800;margin:12px 0 4px}
+.metric-label{font-size:13px;color:var(--muted)}
+.content{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}
+.btn{padding:11px 16px;border-radius:10px;background:var(--primary);color:white;font-weight:700}
+.btn.light{background:#eef0ff;color:var(--primary)}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.small{padding:7px 10px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+.field{margin:12px 0}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}
+.task{padding:15px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.task:last-child{border:0}
+.task-title{font-weight:700;margin-bottom:6px}
+.tag{font-size:11px;padding:5px 8px;border-radius:20px;background:#eef0ff;color:var(--primary);display:inline-block;margin-right:5px}
+.tag.red{background:#fff0f1;color:var(--red)}
+.tag.green{background:#e7f8f1;color:var(--green)}
+.progress{height:8px;background:#edf0f6;border-radius:10px;overflow:hidden;margin-top:12px}
+.progress span{display:block;height:100%;background:var(--primary);border-radius:10px}
+.section{display:none}
+.section.active{display:block}
+.page-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px}
+.search{max-width:260px}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.day{background:#fff;border:1px solid var(--line);border-radius:10px;min-height:85px;padding:9px;font-size:12px}
+.day.today{border:2px solid var(--primary)}
+.day.has-task{background:#f0f2ff}
+.day-head{text-align:center;color:var(--muted);font-size:11px;padding:8px}
+.bar{background:var(--primary);height:5px;border-radius:5px;margin-top:7px}
+.timer{text-align:center;padding:35px 10px}
+.clock{font-size:64px;font-weight:800;letter-spacing:2px;margin:25px}
+select{cursor:pointer}
+.modal{display:none;position:fixed;inset:0;background:#11182788;z-index:5;align-items:center;justify-content:center;padding:15px}
+.modal.show{display:flex}
+.modal-box{background:white;border-radius:18px;padding:25px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
+@media(max-width:900px){.sidebar{width:75px;padding:20px 8px}.logo{font-size:0;padding:10px}.logo:first-letter{font-size:24px}.nav{font-size:0;justify-content:center}.nav span{font-size:20px}.main{margin-left:75px;width:calc(100% - 75px);padding:22px 15px}.grid{grid-template-columns:repeat(2,1fr)}.content{grid-template-columns:1fr}}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:9px}.card{padding:14px}.metric{font-size:23px}.top{align-items:flex-start}.top h1{font-size:21px}.page-head{align-items:flex-start;flex-direction:column}.search{max-width:100%}.day{min-height:65px;padding:5px;font-size:10px}.clock{font-size:48px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="logo">D<span>eadline</span>Ku.</div>
+ <div class="nav-title">MENU UTAMA</div>
+ <button class="nav active" data-page="dashboard"><span>▦</span> Dashboard</button>
+ <button class="nav" data-page="tasks"><span>☑</span> Tugas Saya</button>
+ <button class="nav" data-page="calendar"><span>▦</span> Kalender</button>
+ <button class="nav" data-page="stats"><span>▥</span> Statistik</button>
+ <div class="nav-title">PRODUKTIVITAS</div>
+ <button class="nav" data-page="focus"><span>◷</span> Mode Fokus</button>
+ <div style="position:absolute;bottom:25px;padding:10px;color:#9aa4b6;font-size:11px">DeadlineKu v1.0<br>Academic Planner</div>
+</aside>
+
+<main class="main">
+<header class="top">
+ <div><small id="todayText">Selamat datang!</small><h1 id="greeting">Dashboard</h1></div>
+ <div class="avatar">DK</div>
+</header>
+
+<section id="dashboard" class="section active">
+ <div class="page-head"><div><h2>Ringkasan Aktivitas</h2><div class="muted">Pantau semua tanggung jawab akademikmu.</div></div><button class="btn" onclick="openModal()">+ Tambah Tugas</button></div>
+ <div class="grid">
+  <div class="card"><div class="muted">📚 Total Tugas</div><div class="metric" id="total">0</div><div class="metric-label">Seluruh tugas tercatat</div></div>
+  <div class="card"><div class="muted">⏳ Belum Selesai</div><div class="metric" id="pending">0</div><div class="metric-label">Perlu dikerjakan</div></div>
+  <div class="card"><div class="muted">✓ Selesai</div><div class="metric" id="done">0</div><div class="metric-label">Tugas diselesaikan</div></div>
+  <div class="card"><div class="muted">⚠ Terlambat</div><div class="metric" id="overdue">0</div><div class="metric-label">Melewati tenggat</div></div>
+ </div>
+ <div class="content">
+  <div class="card"><h2>Tugas Terdekat</h2><div id="upcoming"></div></div>
+  <div class="card"><h2>Produktivitas</h2><div class="muted">Persentase tugas selesai</div><div class="metric" id="rate">0%</div><div class="progress"><span id="progressBar" style="width:0%"></span></div><p class="muted" id="progressText">Ayo mulai selesaikan tugasmu!</p></div>
+ </div>
+</section>
+
+<section id="tasks" class="section">
+ <div class="page-head"><div><h2>Daftar Tugas</h2><div class="muted">Kelola semua tugas perkuliahanmu.</div></div><button class="btn" onclick="openModal()">+ Tambah Tugas</button></div>
+ <div class="card">
+ <div class="actions" style="margin-bottom:18px"><input class="search" id="search" placeholder="Cari tugas..." oninput="renderTasks()"><select id="filter" style="max-width:180px" onchange="renderTasks()"><option value="all">Semua status</option><option value="pending">Belum selesai</option><option value="done">Selesai</option></select></div>
+ <div id="taskList"></div></div>
+</section>
+
+<section id="calendar" class="section">
+ <div class="page-head"><div><h2>Kalender Akademik</h2><div class="muted">Lihat tenggat tugas berdasarkan tanggal.</div></div><button class="btn" onclick="openModal()">+ Tambah Tugas</button></div>
+ <div class="card"><div class="actions" style="justify-content:space-between;align-items:center;margin-bottom:15px"><button class="btn light" onclick="changeMonth(-1)">‹ Sebelumnya</button><h2 id="monthLabel" style="margin:0"></h2><button class="btn light" onclick="changeMonth(1)">Berikutnya ›</button></div><div class="calendar" id="calendarGrid"></div></div>
+</section>
+
+<section id="stats" class="section">
+ <h2>Statistik Produktivitas</h2><div class="grid">
+ <div class="card"><div class="muted">Total tugas</div><div class="metric" id="sTotal">0</div></div>
+ <div class="card"><div class="muted">Tugas selesai</div><div class="metric" id="sDone">0</div></div>
+ <div class="card"><div class="muted">Belum selesai</div><div class="metric" id="sPending">0</div></div>
+ <div class="card"><div class="muted">Tingkat penyelesaian</div><div class="metric" id="sRate">0%</div></div>
+ </div><div class="card"><h2>Progres keseluruhan</h2><div class="progress"><span id="sBar" style="width:0%"></span></div><p class="muted" id="sText"></p></div>
+</section>
+
+<section id="focus" class="section">
+ <div class="card timer"><h2>Mode Fokus</h2><div class="muted">Fokus pada satu hal. Selesaikan satu per satu.</div>
+ <div class="clock" id="clock">25:00</div><div class="actions" style="justify-content:center"><button class="btn" id="startBtn" onclick="toggleTimer()">Mulai</button><button class="btn light" onclick="resetTimer()">Atur Ulang</button></div>
+ <p class="muted" id="timerLabel">Sesi fokus • 25 menit</p>
+ <div class="actions" style="justify-content:center;margin-top:20px"><button class="btn light small" onclick="setTimer(25)">25 menit</button><button class="btn light small" onclick="setTimer(5)">5 menit</button><button class="btn light small" onclick="setTimer(15)">15 menit</button></div>
+ </div>
+</section>
+</main>
+</div>
+
+<div class="modal" id="taskModal">
+<div class="modal-box"><div class="page-head"><h2 id="modalTitle">Tambah Tugas</h2><button class="btn light small" onclick="closeModal()">✕</button></div>
+<form id="taskForm">
+<input type="hidden" id="taskId">
+<div class="field"><label>Nama tugas *</label><input id="title" required placeholder="Contoh: Makalah Kewirausahaan"></div>
+<div class="field"><label>Mata kuliah</label><input id="course" placeholder="Contoh: Manajemen Bisnis"></div>
+<div class="field"><label>Tenggat waktu *</label><input id="due" type="date" required></div>
+<div class="field"><label>Prioritas</label><select id="priority"><option value="Sedang">Sedang</option><option value="Tinggi">Tinggi</option><option value="Rendah">Rendah</option></select></div>
+<div class="field"><label>Catatan</label><textarea id="notes" rows="3" placeholder="Detail atau instruksi tugas..."></textarea></div>
+<button class="btn" style="width:100%">Simpan Tugas</button>
+</form></div></div>
+
+<script>
+let tasks=JSON.parse(localStorage.getItem('deadlineku_tasks')||'[]');
+let month=new Date().getMonth(),year=new Date().getFullYear();
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const save=()=>localStorage.setItem('deadlineku_tasks',JSON.stringify(tasks));
+const dateText=d=>d?new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'-';
+function counts(){let done=tasks.filter(t=>t.done).length,pending=tasks.length-done,over=tasks.filter(t=>!t.done&&t.due<today()).length;return{done,pending,over,rate:tasks.length?Math.round(done/tasks.length*100):0}}
+function refresh(){let c=counts();$('total').textContent=tasks.length;$('pending').textContent=c.pending;$('done').textContent=c.done;$('overdue').textContent=c.over;$('rate').textContent=c.rate+'%';$('progressBar').style.width=c.rate+'%';$('progressText').textContent=c.done+' dari '+tasks.length+' tugas telah selesai.';$('sTotal').textContent=tasks.length;$('sDone').textContent=c.done;$('sPending').textContent=c.pending;$('sRate').textContent=c.rate+'%';$('sBar').style.width=c.rate+'%';$('sText').textContent='Kamu telah menyelesaikan '+c.rate+'% dari seluruh tugas.';renderTasks();renderUpcoming();renderCalendar()}
+function taskHTML(t){return `<div class="task"><div style="min-width:0"><div class="task-title">${esc(t.title)}</div><div class="muted" style="font-size:12px">${esc(t.course||'Tanpa mata kuliah')} • ${dateText(t.due)}</div><div style="margin-top:8px"><span class="tag ${t.done?'green':t.due<today()?'red':''}">${t.done?'Selesai':t.due<today()?'Terlambat':'Belum selesai'}</span><span class="tag">${esc(t.priority)}</span></div></div><div class="actions" style="align-content:center"><button class="btn light small" onclick="toggleDone('${t.id}')">${t.done?'↶':'✓'}</button><button class="btn light small" onclick="editTask('${t.id}')">✎</button><button class="btn danger small" onclick="deleteTask('${t.id}')">✕</button></div></div>`}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderTasks(){let q=$('search').value.toLowerCase(),f=$('filter').value;let arr=tasks.filter(t=>(t.title+' '+t.course).toLowerCase().includes(q)&&(f==='all'||(f==='done'?t.done:!t.done)));$('taskList').innerHTML=arr.length?arr.sort((a,b)=>a.due.localeCompare(b.due)).map(taskHTML).join(''):'<div class="empty">Belum ada tugas yang sesuai.</div>'}
+function renderUpcoming(){let arr=tasks.filter(t=>!t.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,5);$('upcoming').innerHTML=arr.length?arr.map(taskHTML).join(''):'<div class="empty">Belum ada tugas. Tambahkan tugas pertamamu!</div>'}
+function openModal(t){$('taskModal').classList.add('show');$('taskForm').reset();$('taskId').value=t?.id||'';$('modalTitle').textContent=t?'Edit Tugas':'Tambah Tugas';if(t){$('title').value=t.title;$('course').value=t.course;$('due').value=t.due;$('priority').value=t.priority;$('notes').value=t.notes||''}}
+function closeModal(){$('taskModal').classList.remove('show')}
+$('taskForm').onsubmit=e=>{e.preventDefault();let id=$('taskId').value;let old=tasks.find(t=>t.id===id);let t={id:id||String(Date.now()),title:$('title').value.trim(),course:$('course').value.trim(),due:$('due').value,priority:$('priority').value,notes:$('notes').value,done:old?.done||false};if(id)tasks=tasks.map(x=>x.id===id?t:x);else tasks.push(t);save();closeModal();refresh();};
+function editTask(id){let t=tasks.find(x=>x.id===id);if(t)openModal(t)}
+function deleteTask(id){if(confirm('Hapus tugas ini?')){tasks=tasks.filter(t=>t.id!==id);save();refresh()}}
+function toggleDone(id){tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);save();refresh()}
+function renderCalendar(){let first=new Date(year,month,1).getDay(),days=new Date(year,month+1,0).getDate();$('monthLabel').textContent=new Date(year,month).toLocaleDateString('id-ID',{month:'long',year:'numeric'});let html=['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(x=>`<div class="day-head">${x}</div>`).join('');for(let i=0;i<first;i++)html+='<div></div>';for(let d=1;d<=days;d++){let key=year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),has=tasks.filter(t=>t.due===key);html+=`<div class="day ${key===today()?'today':''} ${has.length?'has-task':''}"><b>${d}</b>${has.length?`<div class="bar"></div><small>${has.length} tugas</small>`:''}</div>`}$('calendarGrid').innerHTML=html}
+function changeMonth(n){month+=n;if(month>11){month=0;year++}if(month<0){month=11;year--}renderCalendar()}
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));$(b.dataset.page).classList.add('active');$('greeting').textContent=b.textContent.trim()});
+let seconds=1500,interval=null;
+function showClock(){$('clock').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
+function toggleTimer(){if(interval){clearInterval(interval);interval=null;$('startBtn').textContent='Lanjutkan'}else{$('startBtn').textContent='Jeda';interval=setInterval(()=>{seconds--;showClock();if(seconds<=0){clearInterval(interval);interval=null;$('startBtn').textContent='Mulai';alert('Sesi fokus selesai! Istirahat sejenak.')}},1000)}}
+function resetTimer(){clearInterval(interval);interval=null;seconds=1500;$('startBtn').textContent='Mulai';showClock()}
+function setTimer(m){resetTimer();seconds=m*60;showClock();$('timerLabel').textContent='Sesi fokus • '+m+' menit'}
+$('todayText').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('taskModal').onclick=e=>{if(e.target===$('taskModal'))closeModal()};
+refresh();showClock();
+</script>
+</body>
+</html>
