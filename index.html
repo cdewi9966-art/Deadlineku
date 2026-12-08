@@ -257,6 +257,63 @@ async function startApp(s){
   $('authView').style.display='none';$('appView').style.display='flex';
   await load();
 }
+  $('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+
+  const btn = $('btnLogin');
+  btn.disabled = true;
+  btn.textContent = 'Memproses...';
+
+  try {
+    const data = await authReq('token?grant_type=password', {
+      email: $('lEmail').value.trim(),
+      password: $('lPass').value
+    });
+
+    localStorage.setItem('dk_s', JSON.stringify(data));
+    await startApp(data);
+  } catch (error) {
+    msg(error.message || 'Login gagal. Periksa email dan password.', 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Masuk ke Dashboard';
+  }
+});
+
+$('regForm').addEventListener('submit', async e => {
+  e.preventDefault();
+
+  const btn = $('btnReg');
+  btn.disabled = true;
+  btn.textContent = 'Membuat akun...';
+
+  try {
+    const data = await authReq('signup', {
+      email: $('rEmail').value.trim(),
+      password: $('rPass').value,
+      data: { full_name: $('rName').value.trim() }
+    });
+
+    if (data.access_token) {
+      localStorage.setItem('dk_s', JSON.stringify(data));
+      await startApp(data);
+    } else {
+      msg('Pendaftaran berhasil. Silakan periksa email untuk verifikasi, lalu login.', 'ok');
+    }
+  } catch (error) {
+    msg(error.message || 'Pendaftaran gagal.', 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Buat Akun Sekarang';
+  }
+});
+
+$('btnOut').onclick = () => {
+  localStorage.removeItem('dk_s');
+  user = null;
+  token = null;
+  location.reload();
+};
 const sv=localStorage.getItem('dk_s');if(sv)try{startApp(JSON.parse(sv));}catch(e){}
 
 async function load(){
